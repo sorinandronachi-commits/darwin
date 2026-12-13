@@ -100,7 +100,7 @@ FORMS.cover = async (form, data) => {
   COVER.busy = true;
   render();
   try {
-    const response = await fetch(COVER_URL, { method: "POST", headers: { "content-type": "application/json", "x-app-code": encodeURIComponent(S.code) }, body: JSON.stringify({ idea: COVER.idea, refs: COVER.picked }) });
+    const response = await fetch(COVER_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ idea: COVER.idea, refs: COVER.picked }) });
     const body = await response.json().catch(() => ({}));
     if (!response.ok || !body.image) throw new Error(/neuron|limit|quota/i.test(body.error || "") ? "Am atins limita gratuita de azi. Incearca maine." : "Nu am putut genera coperta. Incearca din nou.");
     COVER.shots.unshift("data:image/jpeg;base64," + body.image);

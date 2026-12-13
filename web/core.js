@@ -3,7 +3,7 @@ const CATEGORY = { intrebare_lansare: "Lansari", intrebare_concert: "Concerte", 
 const COLOR = { concerte: "var(--warn)", crestere: "var(--good)", fani: "var(--fani)", continut: "var(--continut)", branduri: "var(--branduri)", analiza: "var(--analiza)", manager: "var(--manager)", sef: "var(--analiza)", acasa: "var(--manager)" };
 const NAME = { concerte: "Concerte", crestere: "Crestere", fani: "Fani", continut: "Continut", branduri: "Branduri", analiza: "Analiza", manager: "Manager", sef: "Analiza" };
 
-const S = { code: "", artist: "albertnbn", page: "acasa", sub: { concerte: "viitoare", crestere: "lansare", fani: "spun", continut: "clipuri", analiza: "verdict" }, data: null, radar: null, busy: false, asking: false, chat: [], edits: {}, copies: [], pack: null, prefs: null, voice: null, filter: "toate", open: new Set(), editing: null, drawer: "", more: {} };
+const S = { artist: "albertnbn", page: "acasa", sub: { concerte: "viitoare", crestere: "lansare", fani: "spun", continut: "clipuri", analiza: "verdict" }, data: null, radar: null, busy: false, asking: false, chat: [], edits: {}, copies: [], pack: null, prefs: null, voice: null, filter: "toate", open: new Set(), editing: null, drawer: "", more: {} };
 
 const store = {
   get(key) {
@@ -102,19 +102,13 @@ async function request(service, action, extra = {}) {
   try {
     response = await fetch(BASE + service, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-app-code": encodeURIComponent(S.code) },
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({ action, artist: S.artist, ...extra }),
     });
   } catch {
     throw new Error("Nu pot ajunge la server. Verifica internetul.");
   }
   const body = await response.json().catch(() => ({}));
-  if (response.status === 401) {
-    S.code = "";
-    store.set("code", "");
-    login("Cod gresit. Incearca din nou.");
-    throw new Error("Cod de acces gresit");
-  }
   if (response.status === 504 || response.status === 546) throw new Error("Agentul a depasit limita de timp. Incearca din nou.");
   if (!response.ok || body.error) throw new Error(body.error || `Eroare de server ${response.status}`);
   return body;
@@ -136,8 +130,8 @@ function openModal(html) {
   if (field) field.focus();
 }
 
-function login(message = "") {
-  openModal(`<form class="box" id="login"><div><div class="login-logo">DARWIN</div><p class="mute">Echipa AI care lucreaza pentru artist</p></div><input type="password" name="code" autocomplete="current-password" placeholder="Cod de acces" value="${esc(S.code)}" required><button class="btn go">Intra</button><p class="mute" id="loginmsg">${esc(message)}</p></form>`);
+function failed(message) {
+  openModal(`<div class="box"><div class="login-logo">DARWIN</div><p class="mute">${esc(message)}</p><button class="btn go" data-do="retry">Incearca din nou</button></div>`);
 }
 
 async function load() {
@@ -247,7 +241,7 @@ function drawer() {
   const box = $("#drawer");
   if (!S.drawer) return box.classList.add("hidden");
   if (S.drawer === "bell") box.innerHTML = alerts().length ? `<div class="list" style="padding:4px 8px">${alerts().map(todo).join("")}</div><button class="plainbtn" data-do="read-all">Marcheaza toate ca citite</button>` : `<div class="empty" style="padding:12px">Nu ai nimic nou.</div>`;
-  else box.innerHTML = `<button class="plainbtn" data-do="present">Prezinta platforma</button><button class="plainbtn" data-do="add-artist">Adauga alt artist</button><button class="plainbtn" data-do="telegram">Notificari pe Telegram</button><button class="plainbtn" data-do="refresh">Verifica YouTube acum</button><button class="plainbtn" data-do="logout">Iesire</button>`;
+  else box.innerHTML = `<button class="plainbtn" data-do="present">Prezinta platforma</button><button class="plainbtn" data-do="add-artist">Adauga alt artist</button><button class="plainbtn" data-do="telegram">Notificari pe Telegram</button><button class="plainbtn" data-do="refresh">Verifica YouTube acum</button>`;
   box.classList.remove("hidden");
 }
 
@@ -328,11 +322,9 @@ Object.assign(ACTIONS, {
     closeDrawer();
     openModal(`<form class="box" id="newartist"><h2>Artist nou</h2><p class="mute">Scrie handle-ul canalului de YouTube. Agentii pornesc singuri.</p><input name="handle" placeholder="@numele" required><div class="row"><button class="btn go">Adauga</button><button type="button" class="btn quiet" data-do="close">Renunta</button></div></form>`);
   },
-  logout() {
-    closeDrawer();
-    S.code = "";
-    store.set("code", "");
-    login();
+  retry() {
+    closeModal();
+    start();
   },
   copy(el) {
     copy(S.copies[Number(el.dataset.i)]);
@@ -345,20 +337,6 @@ Object.assign(ACTIONS, {
 });
 
 Object.assign(FORMS, {
-  async login(form, data) {
-    S.code = String(data.get("code")).trim();
-    form.querySelector("button").disabled = true;
-    try {
-      await load();
-      store.set("code", S.code);
-      closeModal();
-    } catch (error) {
-      const note = $("#loginmsg");
-      if (note) note.textContent = error.message;
-      const button = $("#login button");
-      if (button) button.disabled = false;
-    }
-  },
   newartist(form, data) {
     const handle = String(data.get("handle")).trim();
     closeModal();
@@ -419,14 +397,11 @@ document.addEventListener("toggle", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   closeDrawer();
-  if (S.code && S.data) closeModal();
+  if (S.data) closeModal();
 });
 
 function start() {
-  S.code = store.get("code");
   S.artist = store.get("artist") || "albertnbn";
-  if (!S.code) return login();
-  load().catch((error) => {
-    if (S.code) login(error.message);
-  });
+  $("#view").innerHTML = `<p class="mute">Se incarca...</p>`;
+  load().catch((error) => failed(error.message));
 }
