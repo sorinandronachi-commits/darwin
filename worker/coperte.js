@@ -2,27 +2,17 @@ const ORIGIN = "https://darwin.lamp.md";
 
 const cors = {
   "Access-Control-Allow-Origin": ORIGIN,
-  "Access-Control-Allow-Headers": "content-type, x-app-code",
+  "Access-Control-Allow-Headers": "content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Cache-Control": "no-store",
 };
 
 const reply = (body, status = 200) => Response.json(body, { status, headers: cors });
 
-async function allowed(code) {
-  const check = await fetch("https://nnenmzbovxhdybvqelil.supabase.co/functions/v1/concerte", {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-app-code": code },
-    body: JSON.stringify({ action: "lista" }),
-  });
-  return check.ok;
-}
-
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (request.method !== "POST") return reply({ ok: true });
-    if (!(await allowed(request.headers.get("x-app-code") || ""))) return reply({ error: "Cod de acces gresit" }, 403);
     try {
       const { idea, refs } = await request.json();
       const words = String(idea || "").slice(0, 600);
