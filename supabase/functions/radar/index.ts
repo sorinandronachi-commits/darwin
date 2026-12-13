@@ -1,11 +1,11 @@
-import { AppError, Artist, aiMode, check, db, env, getArtist, run, setting, stare } from "./lib.ts";
+import { AppError, Artist, aiMode, check, db, getArtist, run, setting, stare } from "./lib.ts";
 import { drafts, gatherReplies, learn, questions, saveVoice, voice } from "./voce.ts";
 import { addRival, analyzeMarket, analyzeMentions, findMentions, refreshRivals, removeRival } from "./piata.ts";
 import { markRead, refreshAlerts, telegramLink, telegramPush, telegramStart, telegramState, telegramStop } from "./alerte.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "content-type, x-app-code, x-intern-token",
+  "Access-Control-Allow-Headers": "content-type, x-intern-token",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Cache-Control": "no-store",
 };
@@ -14,12 +14,9 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 }
 
-async function authorize(req: Request) {
+async function internal(req: Request) {
   const token = req.headers.get("x-intern-token");
-  if (token && token === await setting("token")) return true;
-  if (decodeURIComponent(req.headers.get("x-app-code") || "").trim() === env("APP_CODE")) return false;
-  await new Promise((resolve) => setTimeout(resolve, 1200));
-  throw new AppError("Cod de acces gresit", 401);
+  return Boolean(token) && token === await setting("token");
 }
 
 async function lists(key: string) {
@@ -182,7 +179,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   try {
     if (req.method === "GET") return json({ ok: true, telegram: Boolean(Deno.env.get("TELEGRAM_BOT_TOKEN")) });
-    const intern = await authorize(req);
+    const intern = await internal(req);
     return json(await handle(await req.json(), intern));
   } catch (error) {
     const status = error instanceof AppError ? error.status : 500;
