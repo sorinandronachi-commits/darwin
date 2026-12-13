@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DARWIN - echipa AI a artistului</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Manrope:wght@400;500;700;800&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="acasa">
+<div class="top">
+<div class="bar">
+<div class="logo">DARWIN</div>
+<nav class="nav" aria-label="Meniu principal"></nav>
+<div class="tools">
+<button class="aichip" id="aichip" data-do="ai-info"></button>
+<select id="artist" aria-label="Artist"></select>
+<button class="btn" data-do="present">Prezinta</button>
+<button class="icon" data-do="bell" aria-label="Notificari"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b id="bellcount" class="hidden"></b></button>
+<button class="icon" data-do="menu" aria-label="Meniu">&#8943;</button>
+<div class="drawer hidden" id="drawer"></div>
+</div>
+</div>
+</div>
+<main id="view"></main>
+<div class="modal hidden" id="modal"></div>
+<div class="working hidden" id="working"></div>
+<div class="toast hidden" id="toast"></div>
+<div class="show hidden" id="show"></div>
+<script src="core.js"></script>
+<script src="sectiuni.js"></script>
+<script src="acasa.js"></script>
+<script src="fani.js"></script>
+<script src="continut.js"></script>
+<script src="branduri.js"></script>
+<script src="analiza.js"></script>
+<script src="crestere.js"></script>
+<script src="concerte.js"></script>
+<script src="coperte.js"></script>
+<script src="calendar.js"></script>
+<script src="prezinta.js"></script>
+<script src="hooks.js"></script>
+<script src="studio.js"></script>
+<script>start();</script>
+</body>
+</html>
