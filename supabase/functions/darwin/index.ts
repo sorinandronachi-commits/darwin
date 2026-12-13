@@ -1,4 +1,4 @@
-import { AppError, Artist, Meter, aiMode, check, db, env, getArtist, spentToday, stare } from "./lib.ts";
+import { AppError, Artist, Meter, aiMode, check, db, getArtist, spentToday, stare } from "./lib.ts";
 import { addArtist, analyze, collect, draftOne, drafts, reply, report, saveRules } from "./fani.ts";
 import { addOffer, analyzeOffer, savePreferences, searchBrands, setStatus } from "./branduri.ts";
 import { generate, toPlan } from "./continut.ts";
@@ -6,7 +6,7 @@ import { analyzeAll, ask, plan, setTask } from "./manager.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "content-type, x-app-code, x-intern-token",
+  "Access-Control-Allow-Headers": "content-type, x-intern-token",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Cache-Control": "no-store",
 };
@@ -17,16 +17,11 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 }
 
-async function authorize(req: Request) {
+async function internal(req: Request) {
   const token = req.headers.get("x-intern-token");
-  if (token) {
-    const row = check(await db.from("intern").select("valoare").eq("cheie", "token").maybeSingle()) as { valoare: string };
-    if (token === row.valoare) return;
-  }
-  const code = env("APP_CODE");
-  if (decodeURIComponent(req.headers.get("x-app-code") || "").trim() === code) return;
-  await new Promise((resolve) => setTimeout(resolve, 1200));
-  throw new AppError("Cod de acces gresit", 401);
+  if (!token) return false;
+  const row = check(await db.from("intern").select("valoare").eq("cheie", "token").maybeSingle()) as { valoare: string };
+  return token === row.valoare;
 }
 
 async function run<T extends { mesaj?: string }>(artist: string | null, agent: string, action: string, work: (meter: Meter) => Promise<T>) {
@@ -109,10 +104,11 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   try {
     if (req.method === "GET") {
-      return json({ ok: true, secrete: { anthropic: Boolean(Deno.env.get("ANTHROPIC_API_KEY")), youtube: Boolean(Deno.env.get("YOUTUBE_API_KEY")), cod: Boolean(Deno.env.get("APP_CODE")) } });
+      return json({ ok: true, secrete: { anthropic: Boolean(Deno.env.get("ANTHROPIC_API_KEY")), youtube: Boolean(Deno.env.get("YOUTUBE_API_KEY")) } });
     }
-    await authorize(req);
-    return json(await handle(await req.json()));
+    const body = await req.json();
+    if (body.action === "tick" && !(await internal(req))) throw new AppError("Actiune necunoscuta");
+    return json(await handle(body));
   } catch (error) {
     const status = error instanceof AppError ? error.status : 500;
     console.error(error);
