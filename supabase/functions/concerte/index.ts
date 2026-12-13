@@ -4,7 +4,7 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "content-type, x-app-code",
+  "Access-Control-Allow-Headers": "content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Cache-Control": "no-store",
 };
@@ -82,10 +82,6 @@ async function saveEvent(artist: string, body: any) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   try {
-    if (decodeURIComponent(req.headers.get("x-app-code") || "").trim() !== Deno.env.get("APP_CODE")) {
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-      return json({ error: "Cod de acces gresit" }, 401);
-    }
     const body = await req.json();
     const artist = text(body.artist || "albertnbn", 60);
     if (body.action === "salveaza") return await saveGig(artist, body);
