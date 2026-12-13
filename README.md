@@ -4,7 +4,7 @@
 
 Built for the HackStage hackathon, December 2026. Team captain: Sorin Andronachi, Chișinău.
 
-- Live app: https://darwin.lamp.md (data is protected by an access code)
+- Live app: https://darwin.lamp.md (open demo, no sign-in, sample data)
 - Presentation: [DARWIN-presentation.pdf](DARWIN-presentation.pdf)
 - Demo video: [demo/darwin-demo.mp4](demo/darwin-demo.mp4), recorded before the last features were added (cover art, gigs, calendar, new menu)
 - How we worked with AI: [docs/AI-conversation-history.md](docs/AI-conversation-history.md)
@@ -67,13 +67,13 @@ Web app (plain JavaScript, one HTML file, Cloudflare Worker)
 ## Running your own copy
 
 1. Create a Supabase project and apply the files in `supabase/migrations/` in order.
-2. Deploy the functions `darwin`, `radar` and `concerte` without JWT verification; each one checks its own access code.
-3. Set the function secrets: `APP_CODE`, `YOUTUBE_API_KEY`, and optionally `ANTHROPIC_API_KEY`, `DAILY_LIMIT_USD`, `TELEGRAM_BOT_TOKEN`.
+2. Deploy the functions `darwin`, `radar` and `concerte` without JWT verification.
+3. Set the function secrets: `YOUTUBE_API_KEY`, and optionally `ANTHROPIC_API_KEY`, `DAILY_LIMIT_USD`, `TELEGRAM_BOT_TOKEN`.
 4. Deploy `worker/coperte.js` as a Cloudflare Worker with a Workers AI binding named `AI`.
 5. Replace the project URLs in `web/`, `worker/` and the cron migrations with yours.
 6. Run `python3 web/build.py` and host the resulting `darwin.html`.
 
-No keys, passwords or access codes are stored in this repository.
+No keys or passwords are stored in this repository. The demo has no sign-in: add authentication before using it with real data.
 
 ## Pe scurt, în română
 
